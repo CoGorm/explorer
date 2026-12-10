@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: refuses the commit if any check fails.
+# Turn it on once per clone with:  git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/verify.sh"
