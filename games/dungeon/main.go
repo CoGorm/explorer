@@ -11,6 +11,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"dungeon/internal/evalkit"
 )
 
 // tickEvery is the game clock: monsters act on these ticks.
@@ -170,7 +172,12 @@ func main() {
 	demo := flag.Bool("demo", false, "watch the bot play")
 	seed := flag.Int64("seed", 0, "dungeon seed (0 = random)")
 	speed := flag.Float64("speed", 1, "demo only: fast-forward factor for the clock")
+	evalRun := flag.Bool("eval-run", false, "headless: the bot plays one game with -seed and prints a JSON result (used by eval/)")
 	flag.Parse()
+	if *evalRun {
+		evalkit.Print(runEval(*seed))
+		return
+	}
 	if *seed == 0 {
 		*seed = time.Now().UnixNano()
 	}
