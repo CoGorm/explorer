@@ -1,60 +1,34 @@
-# Dungeon Delve
+# Explorer: small terminal games
 
-A real-time terminal dungeon crawler in Go. Find the treasure (`$`), then
-take the ladder (`>`) down. Your lantern only lights what's near you, and a
-single touch from a monster ends the run.
+Each folder under `games/` is one terminal game in Go, playable with
+`go run`. Each game has a bot, and the eval in `eval/` plays them all with
+their bots on the same seeds and compares the results.
+
+| Game | Idea | Play |
+|---|---|---|
+| [Dungeon Delve](games/dungeon/README.md) | real-time maze, monsters, a hunting potion | `go run ./games/dungeon` |
+| [Tidewalk](games/tidewalk/README.md) | timing: cross a river on drifting logs | `go run ./games/tidewalk` |
+| [Vault](games/vault/README.md) | deduction: crack a four-dial code | `go run ./games/vault` |
+| [Frostline](games/frostline/README.md) | management: a farm over 30 days with frost | `go run ./games/frostline` |
+
+Every game needs a terminal of at least 80x24 and Go 1.24 or newer.
+
+## Eval
 
 ```
-go run .                     # play
-go run . -demo               # watch the bot play
-go run . -demo -seed 134 -speed 10   # replay the bot's best run, 10x faster
+go run ./eval
 ```
 
-Needs Go 1.21 or newer and a terminal of at least 80x24.
-
-## Controls
-| Keys | Action |
-|---|---|
-| `w a s d`, `h j k l` (vim), arrow keys | move |
-| `r` | play again after game over |
-| `q` | quit |
-
-## The dungeon
-- Every level is generated: Labyrinth, Halls, Crypt or Caverns layouts, with
-  dead ends and loops. Levels grow as you go down.
-- Monsters change with the level: ghosts (glow and drift through walls),
-  zombies (slow but hear you round corners), mummies (see far down corridors).
-- Monsters wander until they notice you. A hunting monster shows in reverse
-  colours. Break line of sight and they eventually give up.
-- Monsters freeze for 3 seconds at the start of each level.
-
-## The hunting potion (`!`)
-One optional potion per level. Drink it and for 8 seconds the hunted becomes
-the hunter: monsters turn blue and flee, and touching one catches it. They
-flash white when the potion is about to wear off. Caught monsters return
-10 seconds later, far from you.
-
-## Scoring
-| Event | Points |
-|---|---|
-| Treasure | 100 x level |
-| Taking the ladder | 200 x level, plus a speed bonus (level x ticks left of the first 90 s) |
-| Potion | 50 |
-| Monster caught | 200, 400, 800, then 1600 each on the same potion |
-
-Your best score is saved in your user config folder
-(`dungeon-delve/highscore`); set `DUNGEON_DELVE_SCORE_FILE` to put it
-elsewhere. Demo runs are never saved.
+This prints one table: win rate, progress, score, time, and whether every
+screen fit 80x24, for each game. The contract a game follows, and what each
+column means, is in [eval/README.md](eval/README.md). The latest run is in
+[eval/results/latest.md](eval/results/latest.md).
 
 ## Verification
-`scripts/verify.sh` runs gofmt, go vet and the tests. The tests include a bot
-that plays the real game and must clear most first levels, and a check that
-every screen fits 80x24. `scripts/verify.sh --full` adds the 600-game balance
-report and the high-score report.
 
-Two hooks run it for you:
-- **Git pre-commit**: after `git init`, run `git config core.hooksPath .githooks`.
-  Commits that fail verification are refused.
-- **Claude Code**: `.claude/settings.json` registers a Stop hook. When Claude
-  tries to finish with checks failing, it is sent back to fix them (once; it
-  won't loop forever).
+`scripts/verify.sh` runs gofmt, go vet and the tests for every game and the
+eval. `scripts/verify.sh --full` also runs the dungeon's balance and
+high-score reports and rewrites `eval/results/latest.md`.
+
+Two hooks run it: a git pre-commit hook (`git config core.hooksPath .githooks`
+once per clone), and a Claude Code Stop hook in `.claude/settings.json`.
